@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Title</title>
+</head>
+<body>
+<h2>财务审核</h2>
+
+<p><strong>标题：</strong> {{ expense.title }}</p>
+<p><strong>金额：</strong> {{ expense.amount }}</p>
+<p><strong>申请人：</strong> {{ expense.applicant.username }}</p>
+<p><strong>理由：</strong> {{ expense.reason }}</p>
+
+<form method="post">
+  {% csrf_token %}
+  <p>确认该报销金额无误？</p>
+  <button type="submit">确认通过</button>
+  <a href="{% url 'expense_list' %}">返回</a>
+</form>
+
+</body>
+</html>

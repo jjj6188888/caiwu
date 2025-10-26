@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Title</title>
+</head>
+<body>
+{% extends 'app/base.html' %}
+{% block title %}报销单列表{% endblock %}
+{% block content %}
+<h2>报销单列表</h2>
+
+<a href="{% url 'create_expense' %}" class="btn btn-success mb-3">新建报销单</a>
+<a href="{% url 'history_list' %}" class="btn btn-secondary mb-3">历史记录</a>
+
+<table class="table table-bordered">
+    <thead>
+        <tr>
+            <th>ID</th>
+            <th>标题</th>
+            <th>金额</th>
+            <th>状态</th>
+            <th>更新时间</th>
+            <th>操作</th>
+        </tr>
+    </thead>
+    <tbody>
+    {% for expense in expenses %}
+        <tr>
+            <td>{{ expense.id }}</td>
+            <td>{{ expense.title }}</td>
+            <td>{{ expense.amount }}</td>
+            <td>{{ expense.get_status_display }}</td>
+            <td>{{ expense.updated_at|date:"Y-m-d H:i" }}</td>
+            <td>
+                <a href="{% url 'expense_detail' expense.id %}" class="btn btn-info btn-sm">详情</a>
+            </td>
+        </tr>
+    {% empty %}
+        <tr><td colspan="6">暂无数据</td></tr>
+    {% endfor %}
+    </tbody>
+</table>
+{% endblock %}
+
+
+
+</body>
+</html>

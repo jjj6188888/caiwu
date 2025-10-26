@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Title</title>
+</head>
+<body>
+{% extends 'app/base.html' %}
+{% block title %}报销详情{% endblock %}
+{% block content %}
+<h3>报销详情</h3>
+<p><strong>标题：</strong>{{ expense.title }}</p>
+<p><strong>金额：</strong>{{ expense.amount }}</p>
+<p><strong>申请人：</strong>{{ expense.applicant.username }}</p>
+<p><strong>理由：</strong>{{ expense.description }}</p>
+<p><strong>当前状态：</strong>{{ expense.get_status_display|default:expense.status }}</p>
+    {% if expense.status == 'rejected' and expense.reject_reason %}
+    <p><strong>驳回理由：</strong>{{ expense.reject_reason }}</p>
+{% endif %}
+
+
+<hr>
+<form method="post">
+  {% csrf_token %}
+  {% if user.role == 'verifier' %}
+    <button name="action" value="approve">审核通过</button>
+    <button name="action" value="reject">驳回</button>
+  {% elif user.role == 'leader' %}
+    <button name="action" value="approve">领导批准</button>
+    <button name="action" value="reject">驳回</button>
+  {% elif user.role == 'finance' %}
+    <button name="action" value="approve">财务入账</button>
+    <button name="action" value="reject">驳回</button>
+  {% elif user.role == 'applicant' %}
+    <button name="action" value="confirm">确认完成</button>
+  {% endif %}
+</form>
+{# ===== 按角色显示操作表单 ===== #}
+{% if user.username|lower|slice:":8" == "verifier" and expense.status == 'submitted' %}
+<form method="post" action="{% url 'verify_expense' expense.id %}">
+    {% csrf_token %}
+    <button class="btn btn-success">证明通过</button>
+</form>
+
+{% elif user.username|lower|slice:":6" == "leader" and expense.status == 'leader_review' %}
+<form method="post" action="{% url 'approve_expense' expense.id %}">
+    {% csrf_token %}
+    <div style="margin-bottom: 10px;">
+        <label for="reject_reason"><strong>驳回理由：</strong></label><br>
+        <textarea name="reject_reason" id="reject_reason" rows="3" cols="40" placeholder="如驳回，请填写原因"></textarea>
+    </div>
+    <button name="action" value="approve" class="btn btn-success">审批通过</button>
+    <button name="action" value="reject" class="btn btn-danger">驳回</button>
+</form>
+
+{% elif user.username|lower|slice:":7" == "finance" and expense.status == 'approve' %}
+<form method="post" action="{% url 'check_expense' expense.id %}">
+    {% csrf_token %}
+    <button class="btn btn-primary">财务审核通过</button>
+</form>
+
+{% elif user == expense.applicant and expense.status == 'checked' %}
+<form method="post" action="{% url 'confirm_expense' expense.id %}">
+    {% csrf_token %}
+    <button class="btn btn-success">确认无误</button>
+</form>
+{% elif user.username|lower|slice:":9" == "finance" and expense.status == 'approved' %}
+<form method="post" action="{% url 'finance_confirm_income' expense.id %}">
+    {% csrf_token %}
+    <button class="btn btn-primary">财务确认入账（完成流程）</button>
+</form>
+{% endif %}
+
+
+
+
+
+<a href="{% url 'history_list' %}" class="btn btn-secondary mt-3">返回历史列表</a>
+{% endblock %}
+</body>
+</html>

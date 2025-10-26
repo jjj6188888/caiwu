@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Title</title>
+</head>
+<body>
+{% extends 'app/base.html' %}
+<h2>证明报销申请</h2>
+
+<p><strong>标题：</strong> {{ expense.title }}</p>
+<p><strong>金额：</strong> {{ expense.amount }}</p>
+<p><strong>申请人：</strong> {{ expense.applicant.username }}</p>
+<p><strong>理由：</strong> {{ expense.reason }}</p>
+
+<form method="post">
+  {% csrf_token %}
+  <p>是否确认证明此申请？</p>
+  <button type="submit">确认证明</button>
+  <a href="{% url 'expense_list' %}">返回</a>
+</form>
+
+</body>
+</html>

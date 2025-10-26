@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Title</title>
+</head>
+<body>
+<h2>领导审批</h2>
+
+<p><strong>标题：</strong> {{ expense.title }}</p>
+<p><strong>金额：</strong> {{ expense.amount }}</p>
+<p><strong>申请人：</strong> {{ expense.applicant.username }}</p>
+<p><strong>理由：</strong> {{ expense.reason }}</p>
+
+<form method="post">
+  {% csrf_token %}
+  <p>请选择操作：</p>
+  <button type="submit" name="action" value="approve">通过</button>
+  <button type="submit" name="action" value="reject">驳回</button>
+  <br><br>
+  <label>驳回理由（若驳回）：</label><br>
+  <textarea name="reason" rows="3" cols="40"></textarea><br>
+  <a href="{% url 'expense_list' %}">返回</a>
+</form>
+
+</body>
+</html>
